@@ -13,10 +13,8 @@ export class CertificateService {
       courseId: "1",
       templateId: "template1",
       issuedAt: new Date(Date.now() - 20 * 24 * 60 * 60 * 1000),
-      certificateUrl:
-        "https://example.com/certificates/cert1.pdf",
-      shareableLink:
-        "https://example.com/verify/cert1",
+      certificateUrl: "https://example.com/certificates/cert1.pdf",
+      shareableLink: "https://example.com/verify/cert1",
     },
     {
       id: "cert2",
@@ -24,10 +22,8 @@ export class CertificateService {
       courseId: "2",
       templateId: "template1",
       issuedAt: new Date(Date.now() - 15 * 24 * 60 * 60 * 1000),
-      certificateUrl:
-        "https://example.com/certificates/cert2.pdf",
-      shareableLink:
-        "https://example.com/verify/cert2",
+      certificateUrl: "https://example.com/certificates/cert2.pdf",
+      shareableLink: "https://example.com/verify/cert2",
     },
     {
       id: "cert3",
@@ -35,10 +31,8 @@ export class CertificateService {
       courseId: "3",
       templateId: "template2",
       issuedAt: new Date(Date.now() - 10 * 24 * 60 * 60 * 1000),
-      certificateUrl:
-        "https://example.com/certificates/cert3.pdf",
-      shareableLink:
-        "https://example.com/verify/cert3",
+      certificateUrl: "https://example.com/certificates/cert3.pdf",
+      shareableLink: "https://example.com/verify/cert3",
     },
   ];
 
@@ -118,6 +112,10 @@ export class CertificateService {
   }
 
   getCertificatesByUser(userId: string): Observable<Certificate[]> {
+    return of(this.certificates.filter((cert) => cert.userId === userId));
+  }
+
+  getCertificatesByUserId(userId: string): Observable<Certificate[]> {
     return of(this.certificates.filter((cert) => cert.userId === userId));
   }
 
@@ -211,7 +209,8 @@ export class CertificateService {
     const certificatesIssuedThisMonth = this.certificates.filter(
       (cert) => cert.issuedAt > thisMonth,
     ).length;
-    const uniqueCourses = new Set(this.certificates.map((c) => c.courseId)).size;
+    const uniqueCourses = new Set(this.certificates.map((c) => c.courseId))
+      .size;
     const averageCertificatesPerCourse =
       uniqueCourses > 0 ? totalCertificates / uniqueCourses : 0;
 

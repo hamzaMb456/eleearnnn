@@ -17,8 +17,12 @@ import { CourseFormModalComponent } from "../../components/course-form-modal.com
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
           <div class="flex items-center justify-between">
             <div>
-              <h1 class="text-3xl font-bold text-gray-900">Courses Management</h1>
-              <p class="text-gray-600 mt-2">Manage all courses and their content</p>
+              <h1 class="text-3xl font-bold text-gray-900">
+                Courses Management
+              </h1>
+              <p class="text-gray-600 mt-2">
+                Manage all courses and their content
+              </p>
             </div>
             <button
               (click)="openAddCourseDialog()"
@@ -66,6 +70,46 @@ import { CourseFormModalComponent } from "../../components/course-form-modal.com
 
       <!-- Main Content -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <!-- View Toggle -->
+        <div class="flex justify-end mb-6">
+          <div
+            class="inline-flex bg-white rounded-lg shadow-sm border border-gray-200 p-1"
+          >
+            <button
+              (click)="toggleViewMode('table')"
+              [ngClass]="{
+                'bg-blue-600 text-white': viewMode === 'table',
+                'text-gray-600 hover:text-gray-900': viewMode !== 'table',
+              }"
+              class="px-4 py-2 rounded font-medium transition-colors text-sm flex items-center gap-2"
+              title="Table view"
+            >
+              <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                <path
+                  d="M3 6a2 2 0 012-2h14a2 2 0 012 2v2a2 2 0 01-2 2H5a2 2 0 01-2-2V6zm0 6a2 2 0 012-2h14a2 2 0 012 2v2a2 2 0 01-2 2H5a2 2 0 01-2-2v-2zm0 6a2 2 0 012-2h14a2 2 0 012 2v2a2 2 0 01-2 2H5a2 2 0 01-2-2v-2z"
+                />
+              </svg>
+              Table
+            </button>
+            <button
+              (click)="toggleViewMode('list')"
+              [ngClass]="{
+                'bg-blue-600 text-white': viewMode === 'list',
+                'text-gray-600 hover:text-gray-900': viewMode !== 'list',
+              }"
+              class="px-4 py-2 rounded font-medium transition-colors text-sm flex items-center gap-2"
+              title="List view"
+            >
+              <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                <path
+                  d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"
+                />
+              </svg>
+              List
+            </button>
+          </div>
+        </div>
+
         <!-- Filters -->
         <div class="bg-white rounded-lg shadow-sm p-6 mb-6">
           <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
@@ -142,8 +186,11 @@ import { CourseFormModalComponent } from "../../components/course-form-modal.com
           </button>
         </div>
 
-        <!-- Courses Table -->
-        <div class="bg-white rounded-lg shadow-sm overflow-hidden">
+        <!-- Courses Table View -->
+        <div
+          *ngIf="viewMode === 'table'"
+          class="bg-white rounded-lg shadow-sm overflow-hidden"
+        >
           <div class="overflow-x-auto">
             <table class="w-full">
               <thead class="bg-gray-50 border-b border-gray-200">
@@ -210,7 +257,9 @@ import { CourseFormModalComponent } from "../../components/course-form-modal.com
                         </div>
                       </div>
                       <div>
-                        <p class="font-medium text-gray-900">{{ course.title }}</p>
+                        <p class="font-medium text-gray-900">
+                          {{ course.title }}
+                        </p>
                         <p class="text-gray-500 text-xs">
                           Updated:
                           {{ course.updatedAt | date: "short" }}
@@ -228,9 +277,12 @@ import { CourseFormModalComponent } from "../../components/course-form-modal.com
                   <td class="px-6 py-4 text-sm">
                     <span
                       [ngClass]="{
-                        'bg-green-100 text-green-700': course.difficulty === 'beginner',
-                        'bg-yellow-100 text-yellow-700': course.difficulty === 'intermediate',
-                        'bg-red-100 text-red-700': course.difficulty === 'advanced',
+                        'bg-green-100 text-green-700':
+                          course.difficulty === 'beginner',
+                        'bg-yellow-100 text-yellow-700':
+                          course.difficulty === 'intermediate',
+                        'bg-red-100 text-red-700':
+                          course.difficulty === 'advanced',
                       }"
                       class="inline-block px-3 py-1 rounded-full text-xs font-semibold capitalize"
                     >
@@ -261,7 +313,7 @@ import { CourseFormModalComponent } from "../../components/course-form-modal.com
                     <div class="flex items-center gap-1">
                       <span class="text-yellow-400">★</span>
                       <span class="text-gray-900 font-semibold">
-                        {{ (course.rating || 0) | number: "1.1-1" }}
+                        {{ course.rating || 0 | number: "1.1-1" }}
                       </span>
                     </div>
                   </td>
@@ -279,12 +331,16 @@ import { CourseFormModalComponent } from "../../components/course-form-modal.com
                       <button
                         (click)="toggleCourseStatus(course)"
                         [ngClass]="{
-                          'bg-green-100 text-green-700 hover:bg-green-200': !course.isPublished,
-                          'bg-orange-100 text-orange-700 hover:bg-orange-200': course.isPublished,
+                          'bg-green-100 text-green-700 hover:bg-green-200':
+                            !course.isPublished,
+                          'bg-orange-100 text-orange-700 hover:bg-orange-200':
+                            course.isPublished,
                         }"
                         class="px-3 py-1.5 rounded font-medium transition-colors text-xs"
                         [title]="
-                          course.isPublished ? 'Unpublish course' : 'Publish course'
+                          course.isPublished
+                            ? 'Unpublish course'
+                            : 'Publish course'
                         "
                       >
                         {{ course.isPublished ? "🔒 Unpublish" : "🔓 Publish" }}
@@ -324,7 +380,177 @@ import { CourseFormModalComponent } from "../../components/course-form-modal.com
             <h3 class="mt-4 text-lg font-medium text-gray-900">
               No courses found
             </h3>
-            <p class="mt-2 text-gray-600">Try adjusting your filters or add a new course</p>
+            <p class="mt-2 text-gray-600">
+              Try adjusting your filters or add a new course
+            </p>
+          </div>
+        </div>
+
+        <!-- Courses List View -->
+        <div *ngIf="viewMode === 'list'" class="space-y-4">
+          <div
+            *ngFor="let course of filteredCourses"
+            class="bg-white rounded-lg shadow-sm overflow-hidden hover:shadow-md transition-shadow border border-gray-200"
+          >
+            <div class="p-6">
+              <div class="flex flex-col md:flex-row gap-6">
+                <!-- Thumbnail -->
+                <div class="md:w-48 flex-shrink-0">
+                  <div
+                    class="w-full h-32 bg-gradient-to-br from-blue-400 to-blue-600 rounded-lg overflow-hidden"
+                  >
+                    <img
+                      *ngIf="course.thumbnail"
+                      [src]="course.thumbnail"
+                      alt="{{ course.title }}"
+                      class="w-full h-full object-cover"
+                    />
+                    <div
+                      *ngIf="!course.thumbnail"
+                      class="w-full h-full flex items-center justify-center text-white text-3xl"
+                    >
+                      📚
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Course Info -->
+                <div class="flex-1">
+                  <div
+                    class="flex flex-col md:flex-row md:items-start md:justify-between gap-4 mb-4"
+                  >
+                    <div>
+                      <h3 class="text-xl font-bold text-gray-900">
+                        {{ course.title }}
+                      </h3>
+                      <p class="text-gray-600 text-sm mt-1">
+                        {{ course.description }}
+                      </p>
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                      <span
+                        [ngClass]="{
+                          'bg-green-100 text-green-700':
+                            course.difficulty === 'beginner',
+                          'bg-yellow-100 text-yellow-700':
+                            course.difficulty === 'intermediate',
+                          'bg-red-100 text-red-700':
+                            course.difficulty === 'advanced',
+                        }"
+                        class="inline-block px-3 py-1 rounded-full text-xs font-semibold capitalize"
+                      >
+                        {{ course.difficulty }}
+                      </span>
+                      <span
+                        [ngClass]="{
+                          'bg-green-100 text-green-700': course.isPublished,
+                          'bg-gray-100 text-gray-700': !course.isPublished,
+                        }"
+                        class="inline-block px-3 py-1 rounded-full text-xs font-semibold"
+                      >
+                        {{ course.isPublished ? "Published" : "Unpublished" }}
+                      </span>
+                    </div>
+                  </div>
+
+                  <!-- Metadata -->
+                  <div
+                    class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-4 pb-4 border-b border-gray-200"
+                  >
+                    <div>
+                      <p class="text-gray-600 text-xs font-medium">Category</p>
+                      <p class="text-gray-900 text-sm font-semibold mt-1">
+                        {{ course.category.name || "N/A" }}
+                      </p>
+                    </div>
+                    <div>
+                      <p class="text-gray-600 text-xs font-medium">
+                        Enrollments
+                      </p>
+                      <p class="text-gray-900 text-sm font-semibold mt-1">
+                        {{ course.enrollmentCount || 0 }}
+                      </p>
+                    </div>
+                    <div>
+                      <p class="text-gray-600 text-xs font-medium">Rating</p>
+                      <div class="flex items-center gap-1 mt-1">
+                        <span class="text-yellow-400">★</span>
+                        <span class="text-gray-900 font-semibold">
+                          {{ course.rating || 0 | number: "1.1-1" }}
+                        </span>
+                      </div>
+                    </div>
+                    <div>
+                      <p class="text-gray-600 text-xs font-medium">Updated</p>
+                      <p class="text-gray-900 text-sm font-semibold mt-1">
+                        {{ course.updatedAt | date: "short" }}
+                      </p>
+                    </div>
+                  </div>
+
+                  <!-- Actions -->
+                  <div class="flex flex-wrap gap-2">
+                    <button
+                      (click)="editCourse(course)"
+                      class="px-4 py-2 text-blue-600 bg-blue-50 hover:bg-blue-100 rounded font-medium transition-colors text-sm"
+                      title="Edit course"
+                    >
+                      ✎ Edit
+                    </button>
+                    <button
+                      (click)="toggleCourseStatus(course)"
+                      [ngClass]="{
+                        'bg-green-100 text-green-700 hover:bg-green-200':
+                          !course.isPublished,
+                        'bg-orange-100 text-orange-700 hover:bg-orange-200':
+                          course.isPublished,
+                      }"
+                      class="px-4 py-2 rounded font-medium transition-colors text-sm"
+                      [title]="
+                        course.isPublished
+                          ? 'Unpublish course'
+                          : 'Publish course'
+                      "
+                    >
+                      {{ course.isPublished ? "🔒 Unpublish" : "🔓 Publish" }}
+                    </button>
+                    <button
+                      (click)="deleteCourse(course.id)"
+                      class="px-4 py-2 text-red-600 bg-red-50 hover:bg-red-100 rounded font-medium transition-colors text-sm"
+                      title="Delete course permanently"
+                    >
+                      🗑 Delete
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Empty State -->
+          <div
+            *ngIf="filteredCourses.length === 0"
+            class="bg-white rounded-lg shadow-sm px-6 py-12 text-center"
+          >
+            <svg
+              class="mx-auto h-12 w-12 text-gray-400"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M12 6.253v13m0-13C6.5 6.253 2 10.998 2 17s4.5 10.747 10 10.747m0-13c5.5 0 10 4.745 10 10.747M2.257 8.257l5.858 5.858M18.886 18.886l5.858 5.858"
+              ></path>
+            </svg>
+            <h3 class="mt-4 text-lg font-medium text-gray-900">
+              No courses found
+            </h3>
+            <p class="mt-2 text-gray-600">
+              Try adjusting your filters or add a new course
+            </p>
           </div>
         </div>
       </div>
@@ -419,6 +645,7 @@ export class AdminCoursesComponent implements OnInit {
   selectedCategory: string = "";
   selectedDifficulty: string = "";
   selectedStatus: string = "";
+  viewMode: "list" | "table" = "table";
 
   // Form Modal
   showFormModal = false;
@@ -433,9 +660,22 @@ export class AdminCoursesComponent implements OnInit {
   constructor(private coursesService: CoursesService) {}
 
   ngOnInit(): void {
+    this.loadViewMode();
     this.loadCourses();
     this.loadCategories();
     this.loadStats();
+  }
+
+  loadViewMode(): void {
+    const savedViewMode = localStorage.getItem("courseViewMode");
+    if (savedViewMode === "list" || savedViewMode === "table") {
+      this.viewMode = savedViewMode;
+    }
+  }
+
+  toggleViewMode(mode: "list" | "table"): void {
+    this.viewMode = mode;
+    localStorage.setItem("courseViewMode", mode);
   }
 
   loadCourses(): void {
@@ -533,7 +773,10 @@ export class AdminCoursesComponent implements OnInit {
             this.closeFormModal();
           },
           error: () => {
-            this.showToast("Failed to update course. Please try again.", "error");
+            this.showToast(
+              "Failed to update course. Please try again.",
+              "error",
+            );
           },
         });
     } else {
@@ -573,7 +816,10 @@ export class AdminCoursesComponent implements OnInit {
           this.loadStats();
         },
         error: () => {
-          this.showToast("Failed to update course status. Please try again.", "error");
+          this.showToast(
+            "Failed to update course status. Please try again.",
+            "error",
+          );
         },
       });
   }

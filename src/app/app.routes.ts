@@ -33,8 +33,35 @@ export const routes: Routes = [
         children: [
           { path: "dashboard", component: StudentDashboardComponent },
           { path: "courses", component: PlaceholderComponent },
-          { path: "courses/:id", component: PlaceholderComponent },
+          {
+            path: "courses/:id",
+            loadComponent: () =>
+              import("./pages/student/course-detail.component").then(
+                (m) => m.CourseDetailComponent,
+              ),
+          },
+          {
+            path: "courses/:courseId/quiz/:quizId",
+            loadComponent: () =>
+              import("./pages/student/quiz.component").then(
+                (m) => m.QuizComponent,
+              ),
+          },
+          {
+            path: "courses/:courseId/quiz/:quizId/results",
+            loadComponent: () =>
+              import("./pages/student/quiz-results.component").then(
+                (m) => m.QuizResultsComponent,
+              ),
+          },
           { path: "certificates", component: PlaceholderComponent },
+          {
+            path: "achievements",
+            loadComponent: () =>
+              import("./pages/student/achievements.component").then(
+                (m) => m.AchievementsComponent,
+              ),
+          },
           { path: "profile", component: PlaceholderComponent },
           { path: "settings", component: PlaceholderComponent },
         ],
