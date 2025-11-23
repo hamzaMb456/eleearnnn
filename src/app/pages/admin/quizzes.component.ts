@@ -3,7 +3,8 @@ import { CommonModule } from "@angular/common";
 import { RouterModule } from "@angular/router";
 import { FormsModule } from "@angular/forms";
 import { QuizService } from "../../services/quiz.service";
-import { Quiz } from "../../models";
+import { CoursesService } from "../../services/courses.service";
+import { Quiz, Course } from "../../models";
 import { QuizFormModalComponent } from "../../components/quiz-form-modal.component";
 import { QuizResultsModalComponent } from "../../components/quiz-results-modal.component";
 import { QuestionListModalComponent } from "../../components/question-list-modal.component";
@@ -26,7 +27,9 @@ import { QuestionListModalComponent } from "../../components/question-list-modal
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
           <div class="flex items-center justify-between">
             <div>
-              <h1 class="text-3xl font-bold text-gray-900">Quizzes Management</h1>
+              <h1 class="text-3xl font-bold text-gray-900">
+                Quizzes Management
+              </h1>
               <p class="text-gray-600 mt-2">Create and manage course quizzes</p>
             </div>
             <button
@@ -77,7 +80,7 @@ import { QuestionListModalComponent } from "../../components/question-list-modal
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <!-- Filters -->
         <div class="bg-white rounded-lg shadow-sm p-6 mb-6">
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
             <!-- Search -->
             <div>
               <label class="block text-sm font-medium text-gray-700 mb-2">
@@ -90,6 +93,24 @@ import { QuestionListModalComponent } from "../../components/question-list-modal
                 placeholder="Quiz title..."
                 class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition"
               />
+            </div>
+
+            <!-- Course Filter -->
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-2">
+                Course
+              </label>
+              <select
+                [(ngModel)]="selectedCourse"
+                (ngModelChange)="applyFilters()"
+                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition"
+              >
+                <option value="">All Courses</option>
+                <option value="unassigned">Unassigned</option>
+                <option *ngFor="let course of courses" [value]="course.id">
+                  {{ course.title }}
+                </option>
+              </select>
             </div>
 
             <!-- Status Filter -->
@@ -147,6 +168,11 @@ import { QuestionListModalComponent } from "../../components/question-list-modal
                   <th
                     class="px-6 py-4 text-left text-sm font-semibold text-gray-900"
                   >
+                    Course
+                  </th>
+                  <th
+                    class="px-6 py-4 text-left text-sm font-semibold text-gray-900"
+                  >
                     Questions
                   </th>
                   <th
@@ -186,12 +212,26 @@ import { QuestionListModalComponent } from "../../components/question-list-modal
                     </div>
                   </td>
 
+                  <!-- Course -->
+                  <td class="px-6 py-4 text-sm text-gray-600">
+                    <span
+                      [ngClass]="{
+                        'bg-blue-100 text-blue-700': quiz.courseId,
+                        'bg-gray-100 text-gray-700': !quiz.courseId,
+                      }"
+                      class="inline-block px-3 py-1 rounded-full text-xs font-semibold"
+                    >
+                      {{ getCourseName(quiz.courseId) }}
+                    </span>
+                  </td>
+
                   <!-- Questions -->
                   <td class="px-6 py-4 text-sm">
                     <span
                       [ngClass]="{
                         'bg-blue-100 text-blue-700': quiz.questions.length > 0,
-                        'bg-gray-100 text-gray-700': quiz.questions.length === 0,
+                        'bg-gray-100 text-gray-700':
+                          quiz.questions.length === 0,
                       }"
                       class="inline-block px-3 py-1 rounded-full text-xs font-semibold"
                     >
@@ -249,8 +289,10 @@ import { QuestionListModalComponent } from "../../components/question-list-modal
                       <button
                         (click)="toggleQuizStatus(quiz)"
                         [ngClass]="{
-                          'bg-green-100 text-green-700 hover:bg-green-200': !quiz.isPublished,
-                          'bg-orange-100 text-orange-700 hover:bg-orange-200': quiz.isPublished,
+                          'bg-green-100 text-green-700 hover:bg-green-200':
+                            !quiz.isPublished,
+                          'bg-orange-100 text-orange-700 hover:bg-orange-200':
+                            quiz.isPublished,
                         }"
                         class="px-3 py-1.5 rounded font-medium transition-colors text-xs"
                         [title]="
@@ -274,7 +316,10 @@ import { QuestionListModalComponent } from "../../components/question-list-modal
           </div>
 
           <!-- Empty State -->
-          <div *ngIf="filteredQuizzes.length === 0" class="px-6 py-12 text-center">
+          <div
+            *ngIf="filteredQuizzes.length === 0"
+            class="px-6 py-12 text-center"
+          >
             <svg
               class="mx-auto h-12 w-12 text-gray-400"
               fill="none"
@@ -288,8 +333,12 @@ import { QuestionListModalComponent } from "../../components/question-list-modal
                 d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"
               ></path>
             </svg>
-            <h3 class="mt-4 text-lg font-medium text-gray-900">No quizzes found</h3>
-            <p class="mt-2 text-gray-600">Try adjusting your filters or add a new quiz</p>
+            <h3 class="mt-4 text-lg font-medium text-gray-900">
+              No quizzes found
+            </h3>
+            <p class="mt-2 text-gray-600">
+              Try adjusting your filters or add a new quiz
+            </p>
           </div>
         </div>
       </div>
@@ -388,6 +437,7 @@ import { QuestionListModalComponent } from "../../components/question-list-modal
 export class AdminQuizzesComponent implements OnInit {
   quizzes: Quiz[] = [];
   filteredQuizzes: Quiz[] = [];
+  courses: Course[] = [];
   stats = {
     totalQuizzes: 0,
     publishedQuizzes: 0,
@@ -399,6 +449,7 @@ export class AdminQuizzesComponent implements OnInit {
   searchQuery: string = "";
   selectedStatus: string = "";
   questionFilter: string = "";
+  selectedCourse: string = "";
 
   // Form Modal
   showFormModal = false;
@@ -418,11 +469,21 @@ export class AdminQuizzesComponent implements OnInit {
   successMessage = "";
   errorMessage = "";
 
-  constructor(private quizService: QuizService) {}
+  constructor(
+    private quizService: QuizService,
+    private coursesService: CoursesService,
+  ) {}
 
   ngOnInit(): void {
     this.loadQuizzes();
+    this.loadCourses();
     this.loadStats();
+  }
+
+  loadCourses(): void {
+    this.coursesService.getCourses().subscribe((courses) => {
+      this.courses = courses;
+    });
   }
 
   loadQuizzes(): void {
@@ -468,6 +529,16 @@ export class AdminQuizzesComponent implements OnInit {
       }
     }
 
+    if (this.selectedCourse) {
+      if (this.selectedCourse === "unassigned") {
+        results = results.filter((quiz) => !quiz.courseId);
+      } else {
+        results = results.filter(
+          (quiz) => quiz.courseId === this.selectedCourse,
+        );
+      }
+    }
+
     this.filteredQuizzes = results;
   }
 
@@ -475,7 +546,14 @@ export class AdminQuizzesComponent implements OnInit {
     this.searchQuery = "";
     this.selectedStatus = "";
     this.questionFilter = "";
+    this.selectedCourse = "";
     this.applyFilters();
+  }
+
+  getCourseName(courseId?: string): string {
+    if (!courseId) return "Unassigned";
+    const course = this.courses.find((c) => c.id === courseId);
+    return course ? course.title : "Unknown Course";
   }
 
   openAddQuizDialog(): void {
@@ -538,7 +616,10 @@ export class AdminQuizzesComponent implements OnInit {
       } as any;
       this.quizService.addQuiz(newQuiz).subscribe({
         next: (addedQuiz) => {
-          this.showToast(`Quiz "${addedQuiz.title}" added successfully!`, "success");
+          this.showToast(
+            `Quiz "${addedQuiz.title}" added successfully!`,
+            "success",
+          );
           this.loadQuizzes();
           this.loadStats();
           this.closeFormModal();
@@ -563,17 +644,27 @@ export class AdminQuizzesComponent implements OnInit {
           this.loadStats();
         },
         error: () => {
-          this.showToast("Failed to update quiz status. Please try again.", "error");
+          this.showToast(
+            "Failed to update quiz status. Please try again.",
+            "error",
+          );
         },
       });
   }
 
   deleteQuiz(quizId: string): void {
     const quiz = this.quizzes.find((q) => q.id === quizId);
-    if (confirm(`Are you sure you want to delete "${quiz?.title}"? This action cannot be undone.`)) {
+    if (
+      confirm(
+        `Are you sure you want to delete "${quiz?.title}"? This action cannot be undone.`,
+      )
+    ) {
       this.quizService.deleteQuiz(quizId).subscribe({
         next: () => {
-          this.showToast(`Quiz "${quiz?.title}" deleted successfully!`, "success");
+          this.showToast(
+            `Quiz "${quiz?.title}" deleted successfully!`,
+            "success",
+          );
           this.loadQuizzes();
           this.loadStats();
         },

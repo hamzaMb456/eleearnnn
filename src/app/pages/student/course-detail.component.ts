@@ -126,7 +126,7 @@ import { Course, Quiz } from "../../models";
                       {{ course.title }}
                     </h1>
                     <p class="text-lg text-gray-600">
-                      {{ course.category.name }}
+                      {{ course.category?.name || "Uncategorized" }}
                     </p>
                   </div>
                 </div>
@@ -415,8 +415,14 @@ export class CourseDetailComponent implements OnInit {
   }
 
   goToNextLesson(): void {
-    if (this.course) {
-      this.router.navigate(["/student/dashboard"]);
+    if (this.course && this.courseQuizzes.length > 0) {
+      const firstQuiz = this.courseQuizzes[0];
+      this.router.navigate([
+        "/student/courses",
+        this.course.id,
+        "quiz",
+        firstQuiz.id,
+      ]);
     }
   }
 }
